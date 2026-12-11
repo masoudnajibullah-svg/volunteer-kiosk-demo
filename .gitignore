@@ -1,0 +1,6 @@
+# Local / OS files
+.DS_Store
+.browser-profile*/
+
+# Never commit a real backend config
+config.local.js

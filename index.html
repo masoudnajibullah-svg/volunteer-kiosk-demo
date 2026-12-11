@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by Najibullah Masoud -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Volunteer Kiosk">
+    <title>Community Relief — Volunteer Clock In/Out</title>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+    <link rel="stylesheet" href="css/styles.css?v=1">
+</head>
+<body>
+    <div id="demo-banner" role="note">
+        <span>DEMO: all data is fictional and stays in this browser. Unlock password: <b>demo</b> &middot; Admin password: <b>demo-admin</b></span>
+        <button id="demo-reset" type="button">Reset demo</button>
+    </div>
+    <!-- UNLOCK SCREEN -->
+    <div id="screen-unlock" class="screen active">
+        <div class="unlock-decoration" aria-hidden="true">
+            <div class="circle"></div>
+            <div class="circle"></div>
+            <div class="circle"></div>
+        </div>
+
+        <header class="app-header">
+            <h1>Community Relief</h1>
+            <p class="subtitle">Volunteer Clock In / Out</p>
+            <div class="live-clock" id="unlock-clock"></div>
+        </header>
+
+        <div class="action-container">
+            <div class="unlock-icon" aria-hidden="true">🔒</div>
+            <h2 class="action-name">Kiosk is Locked</h2>
+            <p class="action-status">Staff only — type the daily password below, then tap Unlock</p>
+
+            <div class="admin-login-form">
+                <input type="password" id="unlock-password" class="admin-password-input" placeholder="Type password here" aria-label="Unlock password">
+                <p id="unlock-password-error" class="password-error" style="display:none;">❌ Wrong password — please try again</p>
+            </div>
+
+            <div class="action-buttons">
+                <button id="btn-unlock" class="btn btn-large btn-primary" aria-label="Unlock">Unlock Kiosk</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN SCREEN: Volunteer List -->
+    <div id="screen-main" class="screen">
+        <header class="app-header">
+            <h1>Community Relief</h1>
+            <p class="subtitle">Volunteer Clock In / Out</p>
+            <div class="header-info">
+                <span id="current-date" class="date-display"></span>
+                <span id="current-time" class="live-clock-small"></span>
+            </div>
+        </header>
+
+        <div class="greeting-banner">
+            <span class="greeting-text" id="greeting-text">Good morning</span>
+            <div class="greeting-stats">
+                <span class="greeting-stat">
+                    <span class="stat-dot"></span>
+                    <span id="stat-in-count">0 here now</span>
+                </span>
+                <span class="greeting-stat">
+                    <span class="stat-dot amber"></span>
+                    <span id="stat-today-hours">0 hrs today</span>
+                </span>
+            </div>
+        </div>
+
+        <div class="help-box">
+            <span class="help-box-icon">👉</span>
+            <span class="help-box-text"><strong>How to clock in or out:</strong> Find your name in the list below and tap it. Then tap the big green <strong>Clock In</strong> button when you arrive, or the red <strong>Clock Out</strong> button when you leave.</span>
+        </div>
+
+        <div class="search-bar">
+            <input type="text" id="volunteer-search" placeholder="👤  Type your name to find yourself..." aria-label="Search volunteer name">
+        </div>
+
+        <div class="volunteer-list" id="volunteer-list" role="list" aria-label="Volunteer list">
+            <!-- Populated by JS -->
+        </div>
+
+        <footer class="app-footer">
+            <button id="btn-admin" class="btn btn-small btn-secondary" aria-label="Admin panel">⚙️ Admin</button>
+            <span class="footer-count" id="footer-count">0 volunteers clocked in</span>
+        </footer>
+    </div>
+
+    <!-- CLOCK IN/OUT SCREEN -->
+    <div id="screen-clockaction" class="screen">
+        <header class="app-header">
+            <h1>Community Relief</h1>
+        </header>
+
+        <div class="action-container">
+            <div class="action-avatar" id="action-avatar"></div>
+            <h2 id="action-volunteer-name" class="action-name"></h2>
+            <p id="action-status" class="action-status"></p>
+            <p id="action-time-info" class="action-time-info"></p>
+
+            <div class="action-buttons">
+                <button id="btn-clock-in" class="btn btn-large btn-clock-in" aria-label="Clock In">✅ Clock In</button>
+                <button id="btn-clock-out" class="btn btn-large btn-clock-out" aria-label="Clock Out">👋 Clock Out</button>
+            </div>
+
+            <button id="btn-back" class="btn btn-medium btn-secondary" aria-label="Go back">← That's Not Me — Go Back</button>
+        </div>
+    </div>
+
+    <!-- CONFIRMATION SCREEN -->
+    <div id="screen-confirmation" class="screen">
+        <header class="app-header">
+            <h1>Community Relief</h1>
+        </header>
+
+        <div class="confirmation-container">
+            <div class="confirmation-icon" id="confirmation-icon" aria-hidden="true"></div>
+            <h2 id="confirmation-message" class="confirmation-message"></h2>
+            <p id="confirmation-time" class="confirmation-time"></p>
+            <p id="confirmation-hours" class="confirmation-hours"></p>
+            <div class="confirmation-progress">
+                <div class="confirmation-progress-bar"></div>
+            </div>
+            <p class="confirmation-returning">Returning to the volunteer list in 3 seconds...</p>
+        </div>
+    </div>
+
+    <!-- ADMIN PASSWORD SCREEN -->
+    <div id="screen-admin-login" class="screen">
+        <header class="app-header">
+            <h1>Community Relief</h1>
+        </header>
+
+        <div class="action-container">
+            <h2 class="action-name">Admin Area</h2>
+            <p class="action-status">This area is for staff only. Enter the admin password to continue.</p>
+
+            <div class="admin-login-form">
+                <input type="password" id="admin-password" class="admin-password-input" placeholder="Type admin password here" aria-label="Admin password">
+                <p id="admin-password-error" class="password-error" style="display:none;">❌ Wrong password — please try again</p>
+            </div>
+
+            <div class="action-buttons">
+                <button id="btn-admin-login" class="btn btn-large btn-primary" aria-label="Enter admin">Enter Admin Area</button>
+            </div>
+
+            <button id="btn-admin-login-back" class="btn btn-medium btn-secondary" aria-label="Go back">← Go Back</button>
+        </div>
+    </div>
+
+    <!-- ADMIN SCREEN -->
+    <div id="screen-admin" class="screen">
+        <header class="app-header">
+            <h1>Community Relief — Admin</h1>
+            <button id="btn-admin-back" class="btn btn-small btn-secondary header-back-btn" aria-label="Back to main">← Back to Kiosk</button>
+        </header>
+
+        <div class="admin-container">
+            <div class="admin-tabs" role="tablist">
+                <button class="tab active" data-tab="tab-currently-in" role="tab" aria-selected="true">👥 Who's Here Now</button>
+                <button class="tab" data-tab="tab-log" role="tab" aria-selected="false">📋 Today's Activity</button>
+                <button class="tab" data-tab="tab-manage" role="tab" aria-selected="false">➕ Add / Remove Volunteers</button>
+                <button class="tab" data-tab="tab-export" role="tab" aria-selected="false">📥 Download Records</button>
+                <button class="tab" data-tab="tab-settings" role="tab" aria-selected="false">⚙️ Settings</button>
+            </div>
+
+            <!-- Who's Here Now -->
+            <div id="tab-currently-in" class="tab-content active" role="tabpanel">
+                <h3>👥 Volunteers Who Are Here Right Now</h3>
+                <div class="help-box">
+                    <span class="help-box-icon">ℹ️</span>
+                    <span class="help-box-text">This shows everyone who has clocked in but not yet clocked out. It also shows how long they have been here today.</span>
+                </div>
+                <div id="currently-in-list" class="admin-list"></div>
+            </div>
+
+            <!-- Today's Activity -->
+            <div id="tab-log" class="tab-content" role="tabpanel">
+                <h3>📋 Everything That Happened Today</h3>
+                <div class="help-box">
+                    <span class="help-box-icon">ℹ️</span>
+                    <span class="help-box-text">This is a list of every clock in and clock out that happened today, with the times and total hours for each person.</span>
+                </div>
+                <div id="today-log-list" class="admin-list"></div>
+            </div>
+
+            <!-- Add / Remove Volunteers -->
+            <div id="tab-manage" class="tab-content" role="tabpanel">
+                <h3>➕ Add a New Volunteer or Remove One</h3>
+
+                <div class="help-box">
+                    <span class="help-box-icon">ℹ️</span>
+                    <span class="help-box-text">
+                        <strong>To add someone:</strong> type their full name in the box and tap <strong>Add Volunteer</strong>.<br>
+                        <strong>To remove someone:</strong> tap the red <strong>Remove</strong> button next to their name.<br>
+                        <strong>To fix or edit someone's hours:</strong> tap their <strong>name</strong> in the list. That opens their page where you can see a calendar, add a missed shift, change a time, delete a shift, or print their hours.
+                    </span>
+                </div>
+
+                <div class="manage-section-label">Add a new volunteer</div>
+                <div class="manage-add-form">
+                    <input type="text" id="new-volunteer-name" placeholder="Type their full name here" aria-label="New volunteer name">
+                    <button id="btn-add-volunteer" class="btn btn-medium btn-primary" aria-label="Add volunteer">Add Volunteer</button>
+                </div>
+
+                <p class="manage-hint">👆 To fix someone's hours, tap the green <strong>✏️ Edit Hours</strong> button next to their name.</p>
+                <div id="manage-volunteer-list" class="admin-list"></div>
+            </div>
+
+            <!-- Volunteer Profile -->
+            <div id="tab-profile" class="tab-content" role="tabpanel">
+                <button id="btn-profile-back" class="btn btn-small btn-secondary" aria-label="Back to volunteer list" style="margin-bottom:1rem;">← Back to Volunteer List</button>
+                <div class="help-box">
+                    <span class="help-box-icon">ℹ️</span>
+                    <span class="help-box-text">This is this person's page. You can see their total hours, add or fix shifts using the calendar below, and print their hours. <strong>Green days</strong> on the calendar are days they worked — tap a day to change it.</span>
+                </div>
+                <div class="profile-header">
+                    <div class="profile-avatar" id="profile-avatar"></div>
+                    <h3 id="profile-name" class="profile-name"></h3>
+                    <p id="profile-status" class="profile-status-badge"></p>
+                </div>
+
+                <div class="profile-stats">
+                    <div class="stat-card">
+                        <span class="stat-value" id="profile-total-hours">0</span>
+                        <span class="stat-label">Total Hours</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="profile-total-shifts">0</span>
+                        <span class="stat-label">Total Shifts</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="profile-avg-hours">0</span>
+                        <span class="stat-label">Avg Hrs / Shift</span>
+                    </div>
+                </div>
+
+                <div class="profile-section">
+                    <h4>📅 View &amp; Edit This Person's Shifts</h4>
+                    <p class="profile-cal-hint">Green days = they worked that day. Tap any day to view, add, edit, or delete a shift.</p>
+
+                    <div class="calendar-jump">
+                        <label for="cal-jump-date">Go directly to a specific date</label>
+                        <input type="date" id="cal-jump-date" aria-label="Jump to a specific date">
+                    </div>
+
+                    <div id="calendar-container">
+                        <div class="calendar-nav">
+                            <button id="btn-cal-prev" class="btn btn-small btn-secondary" aria-label="Previous month">← Previous Month</button>
+                            <div class="calendar-month-select">
+                                <select id="cal-month-select" class="cal-jump-select" aria-label="Select month">
+                                    <option value="0">January</option>
+                                    <option value="1">February</option>
+                                    <option value="2">March</option>
+                                    <option value="3">April</option>
+                                    <option value="4">May</option>
+                                    <option value="5">June</option>
+                                    <option value="6">July</option>
+                                    <option value="7">August</option>
+                                    <option value="8">September</option>
+                                    <option value="9">October</option>
+                                    <option value="10">November</option>
+                                    <option value="11">December</option>
+                                </select>
+                                <select id="cal-year-select" class="cal-jump-select" aria-label="Select year"></select>
+                            </div>
+                            <button id="btn-cal-next" class="btn btn-small btn-secondary" aria-label="Next month">Next Month →</button>
+                        </div>
+
+                        <div class="calendar-grid">
+                            <div class="calendar-header">
+                                <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                            </div>
+                            <div id="calendar-days" class="calendar-days"></div>
+                        </div>
+
+                        <div id="calendar-day-detail" class="calendar-day-detail" style="display:none;">
+                            <div class="day-detail-header">
+                                <h4 id="day-detail-title"></h4>
+                                <button id="btn-close-day-detail" class="btn btn-small btn-secondary" aria-label="Close">✕ Close</button>
+                            </div>
+                            <div id="day-detail-records" class="day-detail-records"></div>
+                            <div class="day-detail-add">
+                                <h5>➕ Add a New Shift for This Day</h5>
+                                <div class="edit-form-row">
+                                    <div class="edit-field">
+                                        <label for="cal-new-clockin">Clock In Time</label>
+                                        <input type="time" id="cal-new-clockin" aria-label="Clock in time">
+                                    </div>
+                                    <div class="edit-field">
+                                        <label for="cal-new-clockout">Clock Out Time</label>
+                                        <input type="time" id="cal-new-clockout" aria-label="Clock out time">
+                                    </div>
+                                    <button id="btn-cal-add-record" class="btn btn-medium btn-primary" aria-label="Save new shift">Save Shift</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-section">
+                    <h4>📥 Print or Download This Person's Hours</h4>
+                    <p class="profile-cal-hint">Choose a start and end date, then print or save as a spreadsheet file.</p>
+                    <div class="date-range-picker">
+                        <div class="date-field">
+                            <label for="profile-export-from">Start Date</label>
+                            <input type="date" id="profile-export-from" aria-label="Start date">
+                        </div>
+                        <div class="date-field">
+                            <label for="profile-export-to">End Date</label>
+                            <input type="date" id="profile-export-to" aria-label="End date">
+                        </div>
+                        <button id="btn-profile-filter" class="btn btn-medium btn-primary" aria-label="Show records">Show Records</button>
+                    </div>
+
+                    <div id="profile-filtered-results" class="filtered-results" style="display:none;">
+                        <div class="filtered-summary" id="profile-filtered-summary"></div>
+                        <table class="records-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Clock In</th>
+                                    <th>Clock Out</th>
+                                    <th>Hours</th>
+                                </tr>
+                            </thead>
+                            <tbody id="profile-records-table-body"></tbody>
+                        </table>
+                        <div class="filtered-actions">
+                            <button id="btn-profile-print" class="btn btn-large btn-primary" aria-label="Print records">🖨️ Print</button>
+                            <button id="btn-profile-export-csv" class="btn btn-large btn-secondary" aria-label="Download CSV">💾 Download as Spreadsheet</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-section">
+                    <h4>📆 Hours by Month</h4>
+                    <div id="profile-monthly-hours" class="monthly-hours-list"></div>
+                </div>
+
+                <div class="profile-section">
+                    <h4>🕐 Recent Shifts</h4>
+                    <div id="profile-recent-activity" class="admin-list"></div>
+                </div>
+            </div>
+
+            <!-- Download Records -->
+            <div id="tab-export" class="tab-content" role="tabpanel">
+                <h3>📥 Download or Print Volunteer Records</h3>
+                <div class="help-box">
+                    <span class="help-box-icon">ℹ️</span>
+                    <span class="help-box-text">Pick a <strong>Start Date</strong> and <strong>End Date</strong>, then tap <strong>Show Records</strong>. You can then tap <strong>Print</strong> to print them, or <strong>Download as Spreadsheet</strong> to save a file you can open in Excel or Google Sheets. This covers all volunteers at once.</span>
+                </div>
+                <p class="export-description">Choose a start and end date to see records for all volunteers. Then print them or save as a spreadsheet file.</p>
+
+                <div class="date-range-picker">
+                    <div class="date-field">
+                        <label for="export-date-from">Start Date</label>
+                        <input type="date" id="export-date-from" aria-label="Start date">
+                    </div>
+                    <div class="date-field">
+                        <label for="export-date-to">End Date</label>
+                        <input type="date" id="export-date-to" aria-label="End date">
+                    </div>
+                    <button id="btn-filter-dates" class="btn btn-medium btn-primary" aria-label="Show records">Show Records</button>
+                </div>
+
+                <div id="filtered-results" class="filtered-results" style="display:none;">
+                    <div class="filtered-summary" id="filtered-summary"></div>
+                    <table class="records-table" id="records-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Name</th>
+                                <th>Clock In</th>
+                                <th>Clock Out</th>
+                                <th>Hours</th>
+                            </tr>
+                        </thead>
+                        <tbody id="records-table-body"></tbody>
+                    </table>
+                    <div class="filtered-actions">
+                        <button id="btn-print-filtered" class="btn btn-large btn-primary" aria-label="Print these records">🖨️ Print</button>
+                        <button id="btn-export-filtered" class="btn btn-large btn-secondary" aria-label="Download CSV">💾 Download as Spreadsheet</button>
+                    </div>
+                </div>
+
+                <div class="export-options" style="margin-top:1.5rem;">
+                    <button id="btn-export-all" class="btn btn-medium btn-secondary" aria-label="Export all records">💾 Download All Records Ever</button>
+                </div>
+
+                <div id="export-stats" class="export-stats"></div>
+            </div>
+
+            <!-- Settings -->
+            <div id="tab-settings" class="tab-content" role="tabpanel">
+                <h3>⚙️ Settings &amp; Passwords</h3>
+
+                <div class="help-box">
+                    <span class="help-box-icon">ℹ️</span>
+                    <span class="help-box-text">Here you can change the two passwords. The <strong>unlock password</strong> is what staff types each morning to open the kiosk for volunteers. The <strong>admin password</strong> is what opens this admin area. Type a new password and tap <strong>Save</strong>.</span>
+                </div>
+
+                <div class="settings-section">
+                    <h4>Change the Daily Unlock Password</h4>
+                    <p class="settings-description">This is the password staff types each morning to open the kiosk for volunteers.</p>
+                    <div class="settings-form">
+                        <input type="password" id="settings-new-unlock" class="settings-input" placeholder="Type new unlock password" aria-label="New unlock password">
+                        <button id="btn-save-unlock-pw" class="btn btn-medium btn-primary" aria-label="Save unlock password">Save</button>
+                    </div>
+                    <p id="unlock-pw-saved" class="settings-saved" style="display:none;">✅ Unlock password updated.</p>
+                </div>
+
+                <div class="settings-section">
+                    <h4>Change the Admin Password</h4>
+                    <p class="settings-description">This is the password used to enter this admin area.</p>
+                    <div class="settings-form">
+                        <input type="password" id="settings-new-admin" class="settings-input" placeholder="Type new admin password" aria-label="New admin password">
+                        <button id="btn-save-admin-pw" class="btn btn-medium btn-primary" aria-label="Save admin password">Save</button>
+                    </div>
+                    <p id="admin-pw-saved" class="settings-saved" style="display:none;">✅ Admin password updated.</p>
+                </div>
+
+                <div class="settings-section">
+                    <h4>View Current Passwords</h4>
+                    <div class="settings-current-pw">
+                        <p><strong>Unlock password:</strong> <span id="display-unlock-pw">••••</span> <button id="btn-show-unlock-pw" class="btn-show-pw" aria-label="Show password">Show</button></p>
+                        <p><strong>Admin password:</strong> <span id="display-admin-pw">••••</span> <button id="btn-show-admin-pw" class="btn-show-pw" aria-label="Show password">Show</button></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js?v=1"></script>
+    <script src="js/demo-data.js?v=1"></script>
+    <script src="js/app.js?v=1"></script>
+</body>
+</html>
