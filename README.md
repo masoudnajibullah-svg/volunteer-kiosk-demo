@@ -115,8 +115,8 @@ During development, the app was also tested by hand on an iPhone and a Mac lapto
 Safari and iPad behavior are not covered by the automated tests.
 
 ## Known limitations
-- **Production status.** The hardened backend in this repository is not yet deployed to the
-  real organization's system. See [docs/SECURITY.md](docs/SECURITY.md) for the issues it fixes.
+- **Earlier versions were insecure.** The organization's system ran with a publicly readable and
+  writable backend until this hardened version was deployed. See [docs/SECURITY.md](docs/SECURITY.md).
 - **Shared keys, not personal accounts.** There is no record of which staff member made an edit,
   and a set-up kiosk can clock in any listed volunteer.
 - **No login-attempt limit.** Security relies on long keys.
