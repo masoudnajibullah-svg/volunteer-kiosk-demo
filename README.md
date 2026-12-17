@@ -1,7 +1,7 @@
 # Volunteer Kiosk
 
 A tablet-friendly clock-in/clock-out kiosk for a nonprofit's volunteers, with a staff admin
-area for fixing hours and producing reports. It was built for, and used at, a food-distribution
+area for fixing hours and producing reports. It was built for a food-distribution
 nonprofit whose volunteers include many older people. That is why the interface uses large
 text, plain-English labels and step-by-step help on every screen.
 
@@ -111,7 +111,7 @@ The suite runs 118 automated checks in headless Chromium with no network access:
 - **Layout (6).** Phone, tablet and laptop sizes: no sideways scrolling, and the Admin button sits at the top.
 - **Repository scan (1).** No backend URL, spreadsheet link, token or real organization name.
 
-During development, the app was also tested by hand on an iPhone and a Mac laptop.
+During development, the app was also tested by hand on a phone and a laptop.
 Safari and iPad behavior are not covered by the automated tests.
 
 ## Known limitations
@@ -136,7 +136,7 @@ Safari and iPad behavior are not covered by the automated tests.
 
 ## How this was built
 I defined the requirements, guided the development,
-tested each feature on real devices, identified problems and iterated on the application.
+tested the functionality, identified problems and iterated on the application.
 The code was written with **Kiro**, an AI coding assistant.
 
 The security review in `docs/SECURITY.md` came from a deliberate review late in the project.
