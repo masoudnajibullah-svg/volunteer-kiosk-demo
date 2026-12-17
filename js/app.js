@@ -113,6 +113,10 @@
         return formatDateShort(new Date());
     }
 
+    function timeLabel(date) {
+        return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+    }
+
     function parseDateStr(dateStr) {
         const parts = String(dateStr).split('/');
         return parts.length === 3 ? new Date(+parts[2], +parts[0] - 1, +parts[1]) : new Date(0);
@@ -392,6 +396,16 @@
             return;
         }
 
+        // The request may have reached the server even though its reply never came back
+        // (slow connection, Wi-Fi drop). Check the real state before reporting a failure.
+        if (result.code === 'NETWORK' && await refreshKioskState(true)) {
+            const fresh = volunteers.find(v => sameName(v.name, volunteer.name));
+            if (fresh && fresh.clockedIn === isIn) {
+                showConfirmation(fresh.name, direction, { time: isIn ? fresh.clockInTime : timeLabel(new Date()), hours: null });
+                return;
+            }
+        }
+
         if (result.code === 'AUTH' && !DEMO) {
             deviceKeyRejected();
             return;
@@ -409,9 +423,9 @@
         els.confirmationIcon.setAttribute('data-icon', isIn ? '✓' : '→');
         els.confirmationMessage.textContent = `${name}, you're clocked ${isIn ? 'in' : 'out'}!`;
         els.confirmationTime.textContent = result.time || '';
-        els.confirmationHours.textContent = isIn
-            ? 'Have a great shift!'
-            : `You volunteered ${round2(Number(result.hours) || 0)} hours. Great work today!`;
+        els.confirmationHours.textContent = isIn ? 'Have a great shift!'
+            : result.hours != null ? `You volunteered ${round2(Number(result.hours) || 0)} hours. Great work today!`
+            : 'Great work today!';
 
         const bar = document.querySelector('.confirmation-progress-bar');
         if (bar) {

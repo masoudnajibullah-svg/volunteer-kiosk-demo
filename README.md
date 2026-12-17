@@ -99,16 +99,16 @@ pip install playwright && playwright install chromium
 python tests/run_tests.py                 # add --screenshots to refresh docs/screenshots
 ```
 
-The suite runs 108 automated checks in headless Chromium with no network access:
+The suite runs 113 automated checks in headless Chromium with no network access:
 - **Backend rules (57).** Access control by role, fail-closed configuration, duplicate
   clock-ins, overlapping shifts, input validation (including formula and HTML injection),
   overnight shifts, write locking, and that errors don't leak internal details.
 - **Demo end to end (31).** Clock in/out, a stale second kiosk, admin, profile calendar,
   double-tap protection, reports and CSV, Reset, and proof that no request leaves the page.
-- **Production mode (16).** The real HTTP client against a simulated Apps Script server:
+- **Production mode (18).** The real HTTP client against a simulated Apps Script server:
   device setup, wrong and right keys, the kiosk key refused for admin, network outages,
-  "Try Again", and key rotation.
-- **Layout (3).** Phone, tablet and laptop sizes with no sideways scrolling.
+  "Try Again", a reply lost after the server already recorded the action, and key rotation.
+- **Layout (6).** Phone, tablet and laptop sizes: no sideways scrolling, and the Admin button sits at the top.
 - **Repository scan (1).** No backend URL, spreadsheet link, token or real organization name.
 
 During development, the app was also tested by hand on an iPhone and a Mac laptop.

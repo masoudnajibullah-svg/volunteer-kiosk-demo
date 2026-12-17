@@ -2108,3 +2108,20 @@ body.demo.main-active #screen-main {
 /* Settings buttons stack on narrow screens */
 .settings-section .btn { margin-top: 0.4rem; }
 .list-error { color: var(--slate-600); }
+
+/* Admin button: at the very top of the main screen, large enough to tap easily */
+.header-top-row {
+    display: flex;
+    justify-content: flex-end;
+    position: relative;
+    z-index: 2;
+    margin-bottom: 0.3rem;
+}
+
+.header-admin-btn {
+    min-height: 48px;
+    padding: 0.6rem 1.4rem;
+    font-size: 1.05rem;
+}
+
+.app-footer { justify-content: center; }

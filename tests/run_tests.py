@@ -287,6 +287,10 @@ def production_tests(browser):
                 window.__net.actions.push(JSON.parse(init.body).action);
                 if (sessionStorage.getItem('net_down') === '1') throw new TypeError('Failed to fetch');
                 const out = doPost({{ postData: {{ contents: init.body }} }});
+                if (sessionStorage.getItem('net_lose_reply') === '1') {{
+                    sessionStorage.removeItem('net_lose_reply');   // only the first reply is lost
+                    throw new TypeError('Failed to fetch');
+                }}
                 return new Response(out.getContent(), {{ status: 200, headers: {{ 'Content-Type': 'application/json' }} }});
             }}
             return realFetch(url, init);
@@ -343,6 +347,26 @@ def production_tests(browser):
     page.wait_for_selector("#screen-main.active")
     page.wait_for_selector(".volunteer-item")
 
+    # The server records the action but the reply is lost on the way back
+    lost = page.evaluate("[...document.querySelectorAll('.volunteer-item:not(.is-clocked-in)')][1].dataset.name")
+    page.click(f'.volunteer-item[data-name="{lost}"]')
+    dialogs.clear()
+    page.evaluate("sessionStorage.setItem('net_lose_reply', '1')")
+    page.click("#btn-clock-in")
+    page.wait_for_selector("#screen-confirmation.active", timeout=8000)
+    rows = page.evaluate("FakeGoogle.rows('Logs')")
+    check(g, "clock-in whose reply was lost: kiosk re-checks, confirms, and shows no error",
+          not dialogs and sum(1 for r in rows if r[1] == lost and r[5] == "Clocked In") == 1, dialogs)
+    page.wait_for_selector("#screen-main.active", timeout=8000)
+    page.click(f'.volunteer-item[data-name="{lost}"]')
+    page.evaluate("sessionStorage.setItem('net_lose_reply', '1')")
+    page.click("#btn-clock-out")
+    page.wait_for_selector("#screen-confirmation.active", timeout=8000)
+    rows = page.evaluate("FakeGoogle.rows('Logs')")
+    check(g, "clock-out whose reply was lost: kiosk re-checks, confirms, and shows no error",
+          not dialogs and not any(r[1] == lost and r[5] == "Clocked In" for r in rows), dialogs)
+    page.wait_for_selector("#screen-main.active", timeout=8000)
+
     # Clock-in during an outage must not show a false success
     target = page.evaluate("[...document.querySelectorAll('.volunteer-item:not(.is-clocked-in)')][0].dataset.name")
     page.click(f'.volunteer-item[data-name="{target}"]')
@@ -393,6 +417,9 @@ def layout_tests(browser):
         page.wait_for_selector(".volunteer-item", timeout=8000)
         page.wait_for_timeout(500)
         ok_main = no_sideways_scroll(page)
+        box = page.locator("#btn-admin").bounding_box()
+        check("layout", f"{label}: Admin button is at the top and tappable without scrolling",
+              box is not None and box["y"] + box["height"] < 170 and box["height"] >= 44 and page.locator("#btn-admin").is_visible(), box)
         shot(page, f"main-{label}")
         page.click("#btn-admin")
         page.wait_for_selector("#screen-admin.active")
