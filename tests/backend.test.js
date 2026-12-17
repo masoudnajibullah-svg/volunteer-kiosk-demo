@@ -41,6 +41,19 @@ window.runBackendTests = function () {
         call('getKioskState', '').code === 'AUTH' && call('getLogs', 'short').code === 'AUTH');
     Object.assign(window.FakeGoogle.properties, savedProps);
 
+    // Short keys are only possible if the owner sets MIN_KEY_LENGTH, and never below 4.
+    Object.assign(window.FakeGoogle.properties, { KIOSK_KEY: 'abcd', ADMIN_KEY: 'abcd2026' });
+    check('short keys are refused by default', call('getKioskState', 'abcd').code === 'AUTH');
+    window.FakeGoogle.properties.MIN_KEY_LENGTH = '4';
+    check('MIN_KEY_LENGTH lets an owner choose short keys',
+        call('getKioskState', 'abcd').success && call('getLogs', 'abcd2026').success);
+    check('short keys keep their roles (kiosk key cannot read history)', call('getLogs', 'abcd').code === 'AUTH');
+    check('a key shorter than the configured minimum is refused', call('getKioskState', 'abc').code === 'AUTH');
+    window.FakeGoogle.properties.MIN_KEY_LENGTH = '2';
+    check('MIN_KEY_LENGTH cannot go below 4 (falls back to the default)', call('getKioskState', 'abcd').code === 'AUTH');
+    delete window.FakeGoogle.properties.MIN_KEY_LENGTH;
+    Object.assign(window.FakeGoogle.properties, savedProps);
+
     // --- Clock in / out ----------------------------------------------------
     const v = notIn[0];
     check('clock in works', call('clockIn', K.kiosk, { name: v }).success);

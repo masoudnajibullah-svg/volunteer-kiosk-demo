@@ -324,7 +324,7 @@ def production_tests(browser):
     page.fill("#admin-password", "wrong-admin-key-000000")
     page.click("#btn-admin-login")
     page.wait_for_selector("#admin-password-error", state="visible")
-    check(g, "a wrong admin key is rejected", "Wrong admin key" in page.inner_text("#admin-password-error"))
+    check(g, "a wrong admin key is rejected", "Wrong admin password" in page.inner_text("#admin-password-error"))
     page.fill("#admin-password", PROD_KIOSK_KEY)
     page.click("#btn-admin-login")
     page.wait_for_timeout(500)

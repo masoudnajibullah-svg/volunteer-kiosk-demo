@@ -255,7 +255,7 @@
     async function saveDeviceKey() {
         const key = els.deviceKey.value.trim();
         if (!key) {
-            showSetup('Please type the kiosk key.');
+            showSetup('Please type the kiosk password.');
             return;
         }
         const result = await withBusyButton(els.btnSaveDeviceKey, 'Checking...', () => api.verifyKioskKey(key));
@@ -265,7 +265,7 @@
             localStorage.setItem(DEVICE_KEY_STORAGE, key);
             startKiosk();
         } else {
-            showSetup(result.code === 'AUTH' ? '❌ That key was not accepted. Please check it and try again.' : result.error);
+            showSetup(result.code === 'AUTH' ? '❌ That password was not accepted. Please check it and try again.' : result.error);
         }
     }
 
@@ -274,7 +274,7 @@
         localStorage.removeItem(DEVICE_KEY_STORAGE);
         api.signOutAdmin();
         volunteers = [];
-        showSetup('This kiosk key is no longer accepted. Staff: please enter the current key.');
+        showSetup('This kiosk password is no longer accepted. Staff: please enter the current password.');
     }
 
     function startKiosk() {
@@ -473,7 +473,7 @@
             return;
         }
         els.adminPasswordError.textContent = result.code === 'AUTH'
-            ? '❌ Wrong admin key — please try again' : `⚠️ ${result.error}`;
+            ? '❌ Wrong admin password — please try again' : `⚠️ ${result.error}`;
         show(els.adminPasswordError, true);
         els.adminPassword.focus();
     }
@@ -1003,18 +1003,18 @@
     function renderSettings() {
         $('settings-device-status').textContent = DEMO
             ? 'Demo mode: this page runs a built-in demo backend with fictional volunteers. No keys or passwords are used, and nothing leaves this browser.'
-            : 'This device is set up as a kiosk. Its kiosk key is saved in this browser only.';
+            : 'This device is set up as a kiosk. Its kiosk password is saved in this browser only.';
         show($('btn-forget-device'), !DEMO);
         show($('btn-settings-reset-demo'), DEMO);
     }
 
     function forgetDevice() {
-        if (!confirm('Remove the kiosk key from this device? Staff will need to enter it again to use this kiosk.')) return;
+        if (!confirm('Remove the kiosk password from this device? Staff will need to enter it again to use this kiosk.')) return;
         localStorage.removeItem(DEVICE_KEY_STORAGE);
         api.signOutAdmin();
         logs = [];
         volunteers = [];
-        showSetup('The kiosk key was removed from this device.');
+        showSetup('The kiosk password was removed from this device.');
     }
 
     function resetDemo() {

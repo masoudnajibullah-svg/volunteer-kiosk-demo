@@ -7,8 +7,10 @@
  * Project Settings > Script Properties:
  *   KIOSK_KEY  - entered once on each kiosk device (clock in/out, read who is here)
  *   ADMIN_KEY  - entered by staff to open the admin area (edit, export, manage)
- * If a key is missing or shorter than MIN_KEY_LENGTH, every request is rejected
- * (fail closed).
+ * If a key is missing or shorter than the minimum length, every request is rejected
+ * (fail closed). The minimum is 16 characters unless an optional MIN_KEY_LENGTH
+ * script property lowers it (never below 4). Short keys are easy to remember but
+ * also easy to guess, so use them only where the organization accepts that.
  *
  * Demo: the public demo loads this same file in the browser together with
  * js/demo/fake-google.js, which imitates SpreadsheetApp etc. over localStorage.
@@ -18,7 +20,8 @@
  *   Logs:       Date | Volunteer Name | Clock In | Clock Out | Hours | Status
  */
 
-const MIN_KEY_LENGTH = 16;
+const DEFAULT_MIN_KEY_LENGTH = 16;
+const ABSOLUTE_MIN_KEY_LENGTH = 4;
 const LOCK_TIMEOUT_MS = 10000;
 const MAX_NAME_LENGTH = 60;
 const STATUS_IN = 'Clocked In';
@@ -78,7 +81,7 @@ function handleRequest(request) {
 
     const role = roleForKey_(request.key);
     if (!role || (action.role === ROLE.ADMIN && role !== ROLE.ADMIN)) {
-      throw new RequestError('AUTH', 'Not authorized. Check the kiosk or admin key.');
+      throw new RequestError('AUTH', 'Not authorized. Check the kiosk or admin password.');
     }
 
     if (!action.write) return Object.assign({ success: true }, action.run(request));
@@ -105,13 +108,20 @@ function handleRequest(request) {
 // ---------------------------------------------------------------------------
 
 function roleForKey_(key) {
-  if (typeof key !== 'string' || key.length < MIN_KEY_LENGTH) return null;
   const props = PropertiesService.getScriptProperties();
+  const minLength = minKeyLength_(props);
+  if (typeof key !== 'string' || key.length < minLength) return null;
   const adminKey = props.getProperty('ADMIN_KEY') || '';
   const kioskKey = props.getProperty('KIOSK_KEY') || '';
-  if (adminKey.length >= MIN_KEY_LENGTH && safeEqual_(key, adminKey)) return ROLE.ADMIN;
-  if (kioskKey.length >= MIN_KEY_LENGTH && safeEqual_(key, kioskKey)) return ROLE.KIOSK;
+  if (adminKey.length >= minLength && safeEqual_(key, adminKey)) return ROLE.ADMIN;
+  if (kioskKey.length >= minLength && safeEqual_(key, kioskKey)) return ROLE.KIOSK;
   return null;
+}
+
+/** 16, unless the MIN_KEY_LENGTH property sets a lower number (never below 4). */
+function minKeyLength_(props) {
+  const configured = Math.floor(Number(props.getProperty('MIN_KEY_LENGTH')));
+  return configured >= ABSOLUTE_MIN_KEY_LENGTH ? configured : DEFAULT_MIN_KEY_LENGTH;
 }
 
 /** Comparison whose running time does not depend on where the strings differ. */

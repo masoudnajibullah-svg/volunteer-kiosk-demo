@@ -42,8 +42,9 @@ the kiosk key cannot read shift history.
 
 - **Shared keys, not personal accounts.** Anyone using a set-up kiosk can clock any listed
   volunteer in or out. Admin changes are not recorded per person.
-- **No login-attempt limit.** Protection depends on key length. Use long passphrases
-  (four or more random words).
+- **No login-attempt limit.** Protection depends on key length. The default minimum is 16
+  characters. A deployment can lower it (as short as 4) for ease of use, but short keys are easy
+  to guess, so use long passphrases (four or more random words) wherever possible.
 - **The kiosk key is stored on each device.** Someone with physical access and browser developer
   tools could read it. iPad Guided Access reduces this risk.
 - **Data lives in a Google Sheet** owned by one Google account. Its sharing settings and

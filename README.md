@@ -99,8 +99,8 @@ pip install playwright && playwright install chromium
 python tests/run_tests.py                 # add --screenshots to refresh docs/screenshots
 ```
 
-The suite runs 113 automated checks in headless Chromium with no network access:
-- **Backend rules (57).** Access control by role, fail-closed configuration, duplicate
+The suite runs 118 automated checks in headless Chromium with no network access:
+- **Backend rules (62).** Access control by role, fail-closed configuration, duplicate
   clock-ins, overlapping shifts, input validation (including formula and HTML injection),
   overnight shifts, write locking, and that errors don't leak internal details.
 - **Demo end to end (31).** Clock in/out, a stale second kiosk, admin, profile calendar,
@@ -119,7 +119,7 @@ Safari and iPad behavior are not covered by the automated tests.
   writable backend until this hardened version was deployed. See [docs/SECURITY.md](docs/SECURITY.md).
 - **Shared keys, not personal accounts.** There is no record of which staff member made an edit,
   and a set-up kiosk can clock in any listed volunteer.
-- **No login-attempt limit.** Security relies on long keys.
+- **No login-attempt limit.** Security relies on key length: 16+ characters by default. A deployment may choose shorter keys for ease of use, which makes them easier to guess.
 - **Not load-tested.** The design aims to handle 50+ volunteers. The demo contains 56 fictional
   ones, but real concurrent use at that scale has not been measured. Each request reads the
   whole sheet, and Apps Script has execution quotas.

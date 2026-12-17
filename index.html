@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-title" content="Volunteer Kiosk">
     <title>Community Relief — Volunteer Clock In/Out</title>
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
-    <link rel="stylesheet" href="css/styles.css?v=3">
+    <link rel="stylesheet" href="css/styles.css?v=4">
 </head>
 <body>
     <div id="demo-banner" role="note">
@@ -33,10 +33,10 @@
         <div class="action-container">
             <div class="unlock-icon" aria-hidden="true">🔒</div>
             <h2 class="action-name">Set Up This Kiosk</h2>
-            <p class="action-status">Staff only — type the kiosk key once. It is checked by the server and saved on this device.</p>
+            <p class="action-status">Staff only — type the kiosk password once. This device will remember it, so you will not need to type it again.</p>
 
             <div class="admin-login-form">
-                <input type="password" id="device-key" class="admin-password-input" placeholder="Type kiosk key here" aria-label="Kiosk key" autocomplete="off">
+                <input type="password" id="device-key" class="admin-password-input" placeholder="Type password here" aria-label="Kiosk password" autocomplete="off">
                 <p id="device-key-error" class="password-error" role="alert" style="display:none;"></p>
             </div>
 
@@ -139,10 +139,10 @@
 
         <div class="action-container">
             <h2 class="action-name">Admin Area</h2>
-            <p class="action-status">This area is for staff only. Enter the admin key to continue.</p>
+            <p class="action-status">This area is for staff only. Enter the admin password to continue.</p>
 
             <div class="admin-login-form">
-                <input type="password" id="admin-password" class="admin-password-input" placeholder="Type admin key here" aria-label="Admin key" autocomplete="off">
+                <input type="password" id="admin-password" class="admin-password-input" placeholder="Type admin password here" aria-label="Admin password" autocomplete="off">
                 <p id="admin-password-error" class="password-error" role="alert" style="display:none;"></p>
             </div>
 
@@ -405,21 +405,21 @@
 
                 <div class="help-box">
                     <span class="help-box-icon">ℹ️</span>
-                    <span class="help-box-text">The kiosk key and the admin key are checked by the server, not by this screen. To change them, an administrator updates them in Google Apps Script (see the project's deployment guide).</span>
+                    <span class="help-box-text">The kiosk password and the admin password are checked by the server, not by this screen. To change them, an administrator updates them in Google Apps Script (see the project's deployment guide).</span>
                 </div>
 
                 <div class="settings-section">
                     <h4>This Device</h4>
                     <p class="settings-description" id="settings-device-status"></p>
-                    <button id="btn-forget-device" class="btn btn-medium btn-danger" type="button">Remove Kiosk Key From This Device</button>
+                    <button id="btn-forget-device" class="btn btn-medium btn-danger" type="button">Remove Kiosk Password From This Device</button>
                     <button id="btn-settings-reset-demo" class="btn btn-medium btn-secondary" type="button">Reset Demo Data</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <script src="js/config.js?v=3"></script>
-    <script src="js/api.js?v=3"></script>
-    <script src="js/app.js?v=3"></script>
+    <script src="js/config.js?v=4"></script>
+    <script src="js/api.js?v=4"></script>
+    <script src="js/app.js?v=4"></script>
 </body>
 </html>

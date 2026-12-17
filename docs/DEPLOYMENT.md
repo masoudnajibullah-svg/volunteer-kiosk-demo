@@ -23,6 +23,11 @@ In the Sheet, open **Extensions → Apps Script → Project Settings** (gear ico
 Under **Script Properties**, click **Add script property** and add `KIOSK_KEY` and `ADMIN_KEY`.
 Click **Save script properties**.
 
+**Optional: shorter passwords.** The default minimum is 16 characters. If staff need
+easy-to-remember passwords, also add a script property `MIN_KEY_LENGTH` with a number
+(the lowest allowed is 4). Short passwords are easy to guess, and there is no lockout, so only do this
+if the organization accepts that risk. The screens call the two keys the kiosk password and the admin password.
+
 ## 4. Replace the backend code
 Open **Editor**, then open `Code.gs`. Select all, paste the contents of `backend/Code.js` and save.
 The sheet tabs must still be named `Volunteers` and `Logs`, with the same columns as before.
